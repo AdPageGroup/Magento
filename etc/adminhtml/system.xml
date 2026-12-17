@@ -104,6 +104,14 @@
                         <field id="webhook_trigger_mode">on_order_state</field>
                     </depends>
                 </field>
+                <field id="purchase_allowed_pages" type="text" translate="label" sortOrder="3" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Success pages for the purchase event</label>
+                    <comment><![CDATA[Comma-separated URL paths. The purchase event is only pushed on a page whose path contains one of them, so that an order whose payment failed is not counted on the cart or checkout page the customer returns to.<br/>
+                    <b>Default:</b> /checkout/onepage/success. Add the path of your success page when your shop uses another one.]]></comment>
+                    <depends>
+                        <field id="*/settings/enabled">1</field>
+                    </depends>
+                </field>
             </group>
         </section>
     </system>
