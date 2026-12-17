@@ -31,15 +31,15 @@ jobs:
       MODULE_NAME: Tagging
       COMPOSER_NAME: tagginggroup/gtm
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Cache Composer dependencies
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: /tmp/composer-cache
           key: ${{ runner.os }}-${{ hashFiles('**/composer.lock') }}
 
-      - uses: extdn/github-actions-m2/magento-integration-tests/8.3@master
+      - uses: extdn/github-actions-m2/magento-integration-tests/8.3@561a3a5f20a31ad02b661c06566666bc8b0f413d # master (no release tag)
         env:
           MAGENTO_VERSION: '2.4.7-p3'
           COMPOSER_VERSION: 2
