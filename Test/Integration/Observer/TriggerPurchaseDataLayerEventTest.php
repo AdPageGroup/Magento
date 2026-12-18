@@ -13,10 +13,17 @@ class TriggerPurchaseDataLayerEventTest extends TestCase
     use GetOrder;
 
     /**
+     * Magento/Checkout/_files/orders.php is used rather than Magento/Sales/_files/order.php because that one
+     * pulls in Magento/Catalog/_files/product_simple.php. Saving a product cleans the catalog cache by tag,
+     * and on the empty cache of a fresh test sandbox the file backend warns on every missing tag file
+     * (Cm_Cache_Backend_File). TestFramework\Event\Transaction turns any E_WARNING raised while the
+     * fixtures run into a test error, so the test failed on warnings that have nothing to do with it.
+     * This observer only needs an order; it does not need catalog data.
+     *
      * @magentoDbIsolation enabled
      * @magentoAppIsolation enabled
      * @magentoAppArea frontend
-     * @magentoDataFixture Magento/Sales/_files/order.php
+     * @magentoDataFixture Magento/Checkout/_files/orders.php
      * @return void
      */
     public function testEventExecution()
@@ -41,10 +48,13 @@ class TriggerPurchaseDataLayerEventTest extends TestCase
     }
 
     /**
+     * Same fixture choice as testEventExecution above: a catalog product in the fixture makes the
+     * framework record cache tag warnings as test errors.
+     *
      * @magentoDbIsolation enabled
      * @magentoAppIsolation enabled
      * @magentoAppArea frontend
-     * @magentoDataFixture Magento/Sales/_files/order.php
+     * @magentoDataFixture Magento/Checkout/_files/orders.php
      * @magentoConfigFixture current_store GTM/advanced/purchase_allowed_pages /checkout/onepage/success,/custom/success/
      * @return void
      */
