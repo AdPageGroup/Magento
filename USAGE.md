@@ -77,7 +77,7 @@ What is covered for a visitor in one of the selected groups:
 
 | Key | Where |
 |---|---|
-| `items[].price` | `view_item`, `view_item_list`, `view_search_results`, `add_to_wishlist`, `add_to_cart`, `remove_from_cart`, `view_cart`, `begin_checkout`, `add_shipping_info`, `add_payment_info` |
+| `items[].price` | `view_item`, `view_item_list`, `add_to_wishlist`, `add_to_cart`, `remove_from_cart`, `view_cart`, `begin_checkout`, `add_shipping_info`, `add_payment_info` |
 | `ecommerce.value` | `view_item`, `add_to_cart`, `view_cart`, `begin_checkout`, `add_payment_info` |
 | `price` | The product data block on the product page (`window.Tagging_GTM_PRODUCT_DATA_ID_<id>`) |
 

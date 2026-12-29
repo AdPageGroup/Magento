@@ -101,6 +101,7 @@ class PriceVisibilityTest extends TestCase
      * @magentoConfigFixture current_store GTM/price_visibility/enabled 1
      * @magentoConfigFixture current_store GTM/price_visibility/customer_groups 0
      * @magentoConfigFixture current_store GTM/price_visibility/mode remove
+     * @magentoAppIsolation enabled
      */
     public function testPriceIsHiddenInTheCheckoutRestArea()
     {
@@ -117,6 +118,7 @@ class PriceVisibilityTest extends TestCase
      * @magentoConfigFixture current_store GTM/price_visibility/enabled 1
      * @magentoConfigFixture current_store GTM/price_visibility/customer_groups 0
      * @magentoConfigFixture current_store GTM/price_visibility/mode remove
+     * @magentoAppIsolation enabled
      */
     public function testPriceIsKeptInTheCronArea()
     {
