@@ -17,6 +17,8 @@ use Tagging\GTM\Model\Config\Source\HidePriceMode;
 
 class Config implements ArgumentInterface
 {
+    public const DEFAULT_PURCHASE_ALLOWED_PAGES = '/checkout/onepage/success';
+
     private ScopeConfigInterface $scopeConfig;
     private CookieHelper $cookieHelper;
     private StoreManagerInterface $storeManager;
@@ -87,6 +89,34 @@ class Config implements ArgumentInterface
         }
 
         return false;
+    }
+
+    /**
+     * Checks if loading the container is skipped when it is already on the page, for example
+     * because Google tag gateway loaded it
+     *
+     * @return bool
+     */
+    public function isDuplicateContainerPrevented(): bool
+    {
+        return (bool)$this->getModuleConfigValue('prevent_duplicate_container', false);
+    }
+
+    /**
+     * Checks if the helper script of the tagging domain is placed inline in the page instead of loaded from there.
+     * On by default; read with isSetFlag() because getModuleConfigValue() turns a 0 into the default
+     *
+     * @return bool
+     */
+    public function isHelperScriptInline(): bool
+    {
+        try {
+            $store = $this->storeManager->getStore();
+        } catch (NoSuchEntityException $e) {
+            return false;
+        }
+
+        return $this->scopeConfig->isSetFlag('GTM/settings/inline_helper_script', ScopeInterface::SCOPE_STORE, $store);
     }
 
     /**
@@ -320,6 +350,27 @@ class Config implements ArgumentInterface
     public function isWebhookTriggerOnOrderState(): bool
     {
         return $this->getWebhookTriggerMode() === 'on_order_state';
+    }
+
+    /**
+     * The URL paths on which the purchase event that is queued when the order is placed may be pushed.
+     *
+     * The order is placed before the payment provider reports the result. Without this restriction the
+     * queued purchase is pushed on whichever page comes next, also on the cart or checkout that a failed
+     * payment returns to.
+     *
+     * @return string[]
+     */
+    public function getPurchaseAllowedPages(): array
+    {
+        $value = (string)$this->getModuleConfigValueAdvanced(
+            'purchase_allowed_pages',
+            self::DEFAULT_PURCHASE_ALLOWED_PAGES
+        );
+
+        $pages = array_values(array_filter(array_map('trim', preg_split('/[\s,]+/', $value) ?: [])));
+
+        return $pages ?: [self::DEFAULT_PURCHASE_ALLOWED_PAGES];
     }
 
     /**

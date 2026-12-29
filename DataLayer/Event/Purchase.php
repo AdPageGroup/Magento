@@ -42,6 +42,11 @@ class Purchase implements EventInterface
     {
         $order = $this->order;
         return [
+            'meta' => [
+                // Queued when the order is placed, before the payment result: push it on the success page
+                // only, not on the cart or checkout that a failed payment returns to
+                'allowed_pages' => $this->config->getPurchaseAllowedPages(),
+            ],
             'event' => 'trytagging_purchase',
             'event_id' => $this->eventIdGenerator->forOrder($order),
             'ecommerce' => [
