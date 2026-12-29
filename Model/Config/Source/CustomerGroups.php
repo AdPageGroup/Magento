@@ -4,6 +4,7 @@ namespace Tagging\GTM\Model\Config\Source;
 
 use Magento\Customer\Api\GroupRepositoryInterface;
 use Magento\Framework\Api\SearchCriteriaBuilder;
+use Magento\Framework\Api\SortOrder;
 use Magento\Framework\Api\SortOrderFactory;
 use Magento\Framework\Data\OptionSourceInterface;
 use Magento\Framework\Exception\LocalizedException;
@@ -40,11 +41,10 @@ class CustomerGroups implements OptionSourceInterface
      */
     public function toOptionArray(): array
     {
-        $sortOrder = $this->sortOrderFactory->create(['field' => 'customer_group_id', 'direction' => 'asc']);
-        $this->searchCriteriaBuilder->addSortOrder($sortOrder);
-        $searchCriteria = $this->searchCriteriaBuilder->create();
-
         try {
+            $this->searchCriteriaBuilder->addSortOrder($this->createSortOrder());
+            $searchCriteria = $this->searchCriteriaBuilder->create();
+
             $customerGroups = $this->groupRepository->getList($searchCriteria)->getItems();
         } catch (LocalizedException $localizedException) {
             return [];
@@ -59,5 +59,26 @@ class CustomerGroups implements OptionSourceInterface
         }
 
         return $options;
+    }
+
+    /**
+     * Order the groups by id, so NOT LOGGED IN (0) comes first.
+     *
+     * The field and the direction are set through the setters rather than passed to the factory:
+     * SortOrder's only constructor parameter is $data, and the object manager matches a factory's
+     * arguments to constructor parameters by name, so create(['field' => ..., 'direction' => ...])
+     * matches nothing and silently yields a SortOrder with no field and no direction.
+     *
+     * @return SortOrder
+     * @throws LocalizedException
+     */
+    private function createSortOrder(): SortOrder
+    {
+        /** @var SortOrder $sortOrder */
+        $sortOrder = $this->sortOrderFactory->create();
+        $sortOrder->setField('customer_group_id');
+        $sortOrder->setDirection(SortOrder::SORT_ASC);
+
+        return $sortOrder;
     }
 }

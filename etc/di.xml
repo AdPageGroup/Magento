@@ -11,12 +11,13 @@
     </type>
 
     <!--
-        The customer session is only needed on the storefront. A proxy keeps it from being instantiated
-        in contexts without a session, such as the cron job that retries failed webhooks.
+        The sessions are only needed on the storefront. Proxies keep them from being instantiated in
+        contexts without a session, such as the cron job that retries failed webhooks.
     -->
     <type name="Tagging\GTM\Util\PriceVisibility">
         <arguments>
             <argument name="customerSession" xsi:type="object">Magento\Customer\Model\Session\Proxy</argument>
+            <argument name="checkoutSession" xsi:type="object">Magento\Checkout\Model\Session\Proxy</argument>
         </arguments>
     </type>
 

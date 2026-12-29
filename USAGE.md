@@ -34,9 +34,11 @@ What is covered for a visitor in one of the selected groups:
 
 Order data is deliberately **not** touched: the `purchase` and `refund` events on the success page and the
 `order_created` webhook keep their real amounts. A visitor who cannot see prices cannot place an order, and
-blanking those amounts would break revenue reporting. For the same reason the setting only applies to the
-storefront - the admin panel, the REST API and the cron job that retries failed webhooks always keep the real
-amounts.
+blanking those amounts would break revenue reporting. For the same reason the setting only applies to what a browser is
+served - the admin panel and the cron job that retries failed webhooks always keep the real amounts. Magento's
+checkout saves its shipping and payment step over REST, so those calls count as storefront here and
+`add_shipping_info` and `add_payment_info` are covered; a server to server integration driving that same REST
+API is covered along with them.
 
 # Purchase deduplication
 Every purchase carries an `event_id` (`purchase.<increment_id>`) in the dataLayer event *and* in the

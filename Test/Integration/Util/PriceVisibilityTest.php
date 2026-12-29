@@ -83,6 +83,45 @@ class PriceVisibilityTest extends TestCase
     }
 
     /**
+     * The Luma checkout saves its shipping and payment step over REST, so the add_shipping_info and
+     * add_payment_info events are built in the webapi_rest area and handed to the browser
+     * afterwards through the gtm_checkout customer data section. Guarding the frontend area alone
+     * left every cart price and the order total readable in the console on the checkout page.
+     *
+     * @magentoConfigFixture current_store GTM/settings/enabled 1
+     * @magentoConfigFixture current_store GTM/price_visibility/enabled 1
+     * @magentoConfigFixture current_store GTM/price_visibility/customer_groups 0
+     * @magentoConfigFixture current_store GTM/price_visibility/mode remove
+     * @magentoAppArea webapi_rest
+     * @magentoAppIsolation enabled
+     */
+    public function testPriceIsHiddenInTheCheckoutRestArea()
+    {
+        $priceVisibility = $this->getPriceVisibility();
+
+        $this->assertFalse($priceVisibility->isAllowed());
+        $this->assertNull($priceVisibility->filter(89.95));
+    }
+
+    /**
+     * The order_created webhook is retried from a cron job, which must keep the real amounts.
+     *
+     * @magentoConfigFixture current_store GTM/settings/enabled 1
+     * @magentoConfigFixture current_store GTM/price_visibility/enabled 1
+     * @magentoConfigFixture current_store GTM/price_visibility/customer_groups 0
+     * @magentoConfigFixture current_store GTM/price_visibility/mode remove
+     * @magentoAppArea crontab
+     * @magentoAppIsolation enabled
+     */
+    public function testPriceIsKeptInTheCronArea()
+    {
+        $priceVisibility = $this->getPriceVisibility();
+
+        $this->assertTrue($priceVisibility->isAllowed());
+        $this->assertSame(89.95, $priceVisibility->filter(89.95));
+    }
+
+    /**
      * @return array
      */
     private function mapProduct(): array

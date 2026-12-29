@@ -2,6 +2,7 @@
 
 namespace Tagging\GTM\Test\Unit\Util;
 
+use Magento\Checkout\Model\Session as CheckoutSession;
 use Magento\Customer\Model\Session as CustomerSession;
 use Magento\Framework\App\Area;
 use Magento\Framework\App\State as AppState;
@@ -55,12 +56,46 @@ class PriceVisibilityTest extends TestCase
     }
 
     /**
+     * The Luma checkout saves its shipping and payment step over REST, so the add_shipping_info and
+     * add_payment_info events are built in the webapi_rest area and handed to the browser
+     * afterwards. Guarding the frontend area alone left every cart price readable in the console on
+     * the checkout page.
+     */
+    public function testPriceIsRemovedInTheCheckoutRestArea(): void
+    {
+        $priceVisibility = $this->createPriceVisibility(
+            true,
+            [0],
+            HidePriceMode::MODE_REMOVE,
+            0,
+            Area::AREA_WEBAPI_REST
+        );
+
+        $this->assertFalse($priceVisibility->isAllowed());
+        $this->assertNull($priceVisibility->filter(89.95));
+    }
+
+    /**
      * The order_created webhook is sent from a cron job that has no customer session, so it must
      * always keep the real amounts.
      */
     public function testPriceIsKeptOutsideOfTheStorefront(): void
     {
         $priceVisibility = $this->createPriceVisibility(true, [0], HidePriceMode::MODE_REMOVE, 0, Area::AREA_CRONTAB);
+
+        $this->assertTrue($priceVisibility->isAllowed());
+        $this->assertSame(89.95, $priceVisibility->filter(89.95));
+    }
+
+    public function testPriceIsKeptInTheAdminPanel(): void
+    {
+        $priceVisibility = $this->createPriceVisibility(
+            true,
+            [0],
+            HidePriceMode::MODE_REMOVE,
+            0,
+            Area::AREA_ADMINHTML
+        );
 
         $this->assertTrue($priceVisibility->isAllowed());
         $this->assertSame(89.95, $priceVisibility->filter(89.95));
@@ -73,7 +108,12 @@ class PriceVisibilityTest extends TestCase
         $appState = $this->createMock(AppState::class);
         $appState->method('getAreaCode')->willThrowException(new LocalizedException(__('Area code is not set')));
 
-        $priceVisibility = new PriceVisibility($config, $this->createCustomerSessionMock(0), $appState);
+        $priceVisibility = new PriceVisibility(
+            $config,
+            $this->createCustomerSessionMock(0),
+            $this->createCheckoutSessionMock(),
+            $appState
+        );
 
         $this->assertTrue($priceVisibility->isAllowed());
         $this->assertSame(89.95, $priceVisibility->filter(89.95));
@@ -100,6 +140,7 @@ class PriceVisibilityTest extends TestCase
         return new PriceVisibility(
             $this->createConfigMock($enabled, $hiddenCustomerGroups, $mode),
             $this->createCustomerSessionMock($customerGroupId),
+            $this->createCheckoutSessionMock(),
             $appState
         );
     }
@@ -130,5 +171,19 @@ class PriceVisibilityTest extends TestCase
         $customerSession->method('getCustomerGroupId')->willReturn($customerGroupId);
 
         return $customerSession;
+    }
+
+    /**
+     * A checkout session without a quote, so the customer group comes from the customer session.
+     * The quote path is covered by the integration test, which has a real quote to read.
+     *
+     * @return CheckoutSession&MockObject
+     */
+    private function createCheckoutSessionMock(): MockObject
+    {
+        $checkoutSession = $this->createMock(CheckoutSession::class);
+        $checkoutSession->method('hasQuote')->willReturn(false);
+
+        return $checkoutSession;
     }
 }
