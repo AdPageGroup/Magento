@@ -5,6 +5,9 @@
             <settings>
                 <inline_helper_script>1</inline_helper_script>
             </settings>
+            <advanced>
+                <purchase_allowed_pages>/checkout/onepage/success</purchase_allowed_pages>
+            </advanced>
         </GTM>
         <googletagmanager2>
             <settings>

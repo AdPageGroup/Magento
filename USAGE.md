@@ -12,6 +12,7 @@ The extension has the following configuration options:
 - **Choose script placement**: Setting this option to YES will remove the tracking script from the page. Only use this option if you want to choose where the script is placed in the page. This option is not recommended for most users.
 - **Prevent duplicate GTM container**: Set this option to YES when Google tag gateway (or another route) already loads your GTM container. See [Google tag gateway](#google-tag-gateway).
 - **Place helper script inline**: On by default. See [Helper script](#helper-script).
+- **Success pages for the purchase event** (Advanced Settings): `/checkout/onepage/success` by default. See [Purchase after a failed payment](#purchase-after-a-failed-payment).
 
 # Google tag gateway
 Google tag gateway loads your GTM container from your own domain, at the top of every page. Without further
@@ -68,6 +69,21 @@ your Meta tag in GTM: Meta deduplicates browser and Conversions API events on `e
 The extension itself pushes a purchase only once per transaction. The transactions that were already pushed are
 kept in `localStorage` under `tagging_gtm_pushed_transactions`, so a reload of the success page does not
 retrigger the event.
+
+# Purchase after a failed payment
+The extension prepares the purchase event as soon as the order is placed. That is before the payment provider
+reports the result: when the payment fails, the customer comes back to the cart or the checkout and Magento
+cancels the order. The extension therefore pushes the purchase only on the pages set in **Success pages for the
+purchase event**, `/checkout/onepage/success` by default. On any other page the event is skipped and removed, so
+a failed payment is not counted as a purchase by GA4, Google Ads, Meta or any other tag in GTM. When the customer
+tries again, the new order gets its own purchase event.
+
+Does your shop use another success page? Add its path to the setting, comma-separated. A page counts when its path
+contains one of the values, so `/checkout/onepage/success` also covers a store code in the URL, such as
+`/nl/checkout/onepage/success/`. With debug enabled, the browser console shows `Skipping event, not in allowed
+pages` for a purchase that was held back.
+
+The `order_created` webhook is not affected by this setting.
 
 # Tip: Browser extension
 Use the [DataLayer
