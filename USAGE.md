@@ -68,8 +68,9 @@ unless the dataLayer leaves it out as well.
 Configure this under **Admin Panel > Stores > Configuration > AdPage > AdPage GTM > Price visibility**:
 
 - **Hide prices in the dataLayer**: turns the feature on. Off by default, so nothing changes on existing stores.
-- **Hide prices for customer groups**: the customer groups that get no prices. Select **NOT LOGGED IN** to hide
-  prices from guests, which is the usual B2B setup.
+- **Hide prices for customer groups**: the customer groups that get no prices. **NOT LOGGED IN** is selected out of
+  the box, since hiding prices from guests is the usual B2B setup, so turning the feature on hides them straight
+  away. Change the selection first if you only want to hide prices from other customer groups.
 - **Hide prices by**: either leave the price out of the dataLayer completely (default), or send it as `0`. Pick
   `0` when your GTM container expects the `price` and `value` keys to always be present.
 

@@ -92,6 +92,9 @@
                     <comment><![CDATA[Enable this on B2B stores that only show prices to logged in customers. The prices of the
                     selected customer groups are then also kept out of the dataLayer, so they are not readable in the
                     page source or in the browser console.<br/>
+                    <b>NOTE</b>; <i>NOT LOGGED IN</i> is selected below out of the box, so switching this on hides prices
+                    from guests straight away. Change the selection first if you only want to hide prices from other
+                    customer groups.<br/>
                     <b>NOTE</b>; Order data on the success page and in the <i>order_created</i> webhook always keeps its
                     real amounts, otherwise revenue reporting would break.]]></comment>
                     <depends>
