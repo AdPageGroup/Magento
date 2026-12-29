@@ -3,7 +3,6 @@
 namespace Tagging\GTM\Test\Integration\Util;
 
 use Magento\Catalog\Api\Data\ProductInterface;
-use Magento\Checkout\Model\Session as CheckoutSession;
 use Magento\Customer\Model\Session as CustomerSession;
 use Magento\Framework\App\Area;
 use Magento\Framework\App\ObjectManager;
@@ -128,7 +127,7 @@ class PriceVisibilityTest extends TestCase
     }
 
     /**
-     * The real Config, customer session and checkout session, with only the area code stubbed.
+     * The real Config and customer session, with only the area code stubbed.
      *
      * @param string $areaCode
      * @return PriceVisibility
@@ -143,7 +142,6 @@ class PriceVisibilityTest extends TestCase
         return new PriceVisibility(
             $objectManager->get(Config::class),
             $objectManager->get(CustomerSession::class),
-            $objectManager->get(CheckoutSession::class),
             $appState
         );
     }

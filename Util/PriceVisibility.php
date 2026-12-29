@@ -2,12 +2,10 @@
 
 namespace Tagging\GTM\Util;
 
-use Magento\Checkout\Model\Session as CheckoutSession;
 use Magento\Customer\Model\Session as CustomerSession;
 use Magento\Framework\App\Area;
 use Magento\Framework\App\State as AppState;
 use Magento\Framework\Exception\LocalizedException;
-use Magento\Framework\Exception\NoSuchEntityException;
 use Tagging\GTM\Config\Config;
 use Tagging\GTM\Model\Config\Source\HidePriceMode;
 
@@ -44,24 +42,21 @@ class PriceVisibility
 
     private Config $config;
     private CustomerSession $customerSession;
-    private CheckoutSession $checkoutSession;
     private AppState $appState;
+    private ?int $customerGroupId = null;
 
     /**
      * @param Config $config
      * @param CustomerSession $customerSession
-     * @param CheckoutSession $checkoutSession
      * @param AppState $appState
      */
     public function __construct(
         Config $config,
         CustomerSession $customerSession,
-        CheckoutSession $checkoutSession,
         AppState $appState
     ) {
         $this->config = $config;
         $this->customerSession = $customerSession;
-        $this->checkoutSession = $checkoutSession;
         $this->appState = $appState;
     }
 
@@ -114,43 +109,28 @@ class PriceVisibility
     }
 
     /**
-     * The customer group of the current visitor.
+     * The customer group of the current visitor, resolved once per request.
      *
-     * The quote is asked first: the customer session is not reliably populated in the webapi_rest
-     * area, where the checkout events are built, but the quote carries the customer group in both
-     * the guest and the logged in flow. Away from the checkout there is usually no quote yet and
-     * the customer session answers instead; where both exist Magento keeps them in step.
+     * The customer session is the only source on purpose. The quote carries a customer group too,
+     * but it is not interchangeable with this one: a quote is only loaded once something in the
+     * request asks for it, so preferring it would make the answer depend on what ran before - one
+     * event could report its items under the quote's group and its value under the session's. It
+     * would also disagree with the full page cache, which varies on the customer session group, so
+     * a page rendered under the quote's group could be stored and served to visitors the session
+     * puts in the other group.
+     *
+     * Reading it once more keeps every call in a request consistent even if something logs the
+     * visitor in halfway through; the group from the start of the request is the cautious answer.
      *
      * @return int
      */
     private function getCustomerGroupId(): int
     {
-        $quoteCustomerGroupId = $this->getQuoteCustomerGroupId();
-        if (null !== $quoteCustomerGroupId) {
-            return $quoteCustomerGroupId;
+        if (null === $this->customerGroupId) {
+            $this->customerGroupId = (int)$this->customerSession->getCustomerGroupId();
         }
 
-        return (int)$this->customerSession->getCustomerGroupId();
-    }
-
-    /**
-     * The customer group on the active quote, or null when there is no quote to ask
-     *
-     * @return int|null
-     */
-    private function getQuoteCustomerGroupId(): ?int
-    {
-        try {
-            if (false === $this->checkoutSession->hasQuote()) {
-                return null;
-            }
-
-            $customerGroupId = $this->checkoutSession->getQuote()->getCustomerGroupId();
-        } catch (NoSuchEntityException | LocalizedException $exception) {
-            return null;
-        }
-
-        return null === $customerGroupId ? null : (int)$customerGroupId;
+        return $this->customerGroupId;
     }
 
     /**

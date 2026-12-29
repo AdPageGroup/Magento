@@ -101,6 +101,12 @@
                 <field id="customer_groups" type="multiselect" translate="label" sortOrder="2" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
                     <label>Hide prices for customer groups</label>
                     <source_model>Tagging\GTM\Model\Config\Source\CustomerGroups</source_model>
+                    <!--
+                        Without can_be_empty a multiselect renders no hidden input, so deselecting every
+                        option submits nothing for the field and the previous value is kept. The merchant
+                        could then never stop hiding prices for a group without turning the feature off.
+                    -->
+                    <can_be_empty>1</can_be_empty>
                     <comment>Visitors in these customer groups get no prices in the dataLayer. Select "NOT LOGGED IN" to hide prices from guests.</comment>
                     <depends>
                         <field id="*/settings/enabled">1</field>

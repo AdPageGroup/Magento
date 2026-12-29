@@ -2,7 +2,6 @@
 
 namespace Tagging\GTM\Test\Unit\Util;
 
-use Magento\Checkout\Model\Session as CheckoutSession;
 use Magento\Customer\Model\Session as CustomerSession;
 use Magento\Framework\App\Area;
 use Magento\Framework\App\State as AppState;
@@ -108,12 +107,7 @@ class PriceVisibilityTest extends TestCase
         $appState = $this->createMock(AppState::class);
         $appState->method('getAreaCode')->willThrowException(new LocalizedException(__('Area code is not set')));
 
-        $priceVisibility = new PriceVisibility(
-            $config,
-            $this->createCustomerSessionMock(0),
-            $this->createCheckoutSessionMock(),
-            $appState
-        );
+        $priceVisibility = new PriceVisibility($config, $this->createCustomerSessionMock(0), $appState);
 
         $this->assertTrue($priceVisibility->isAllowed());
         $this->assertSame(89.95, $priceVisibility->filter(89.95));
@@ -140,9 +134,32 @@ class PriceVisibilityTest extends TestCase
         return new PriceVisibility(
             $this->createConfigMock($enabled, $hiddenCustomerGroups, $mode),
             $this->createCustomerSessionMock($customerGroupId),
-            $this->createCheckoutSessionMock(),
             $appState
         );
+    }
+
+    /**
+     * One event asks this class more than once - AddPaymentInfo filters its value before
+     * CartItems filters each item - so every call in a request has to give the same answer,
+     * even if the visitor is logged in halfway through. The group is read once and kept.
+     */
+    public function testTheAnswerDoesNotChangeWithinARequest(): void
+    {
+        $appState = $this->createMock(AppState::class);
+        $appState->method('getAreaCode')->willReturn(Area::AREA_WEBAPI_REST);
+
+        $customerSession = $this->createMock(CustomerSession::class);
+        $customerSession->method('getCustomerGroupId')->willReturnOnConsecutiveCalls(0, 1);
+
+        $priceVisibility = new PriceVisibility(
+            $this->createConfigMock(true, [0], HidePriceMode::MODE_REMOVE),
+            $customerSession,
+            $appState
+        );
+
+        $this->assertFalse($priceVisibility->isAllowed());
+        $this->assertFalse($priceVisibility->isAllowed());
+        $this->assertNull($priceVisibility->filter(89.95));
     }
 
     /**
@@ -173,17 +190,4 @@ class PriceVisibilityTest extends TestCase
         return $customerSession;
     }
 
-    /**
-     * A checkout session without a quote, so the customer group comes from the customer session.
-     * The quote path is covered by the integration test, which has a real quote to read.
-     *
-     * @return CheckoutSession&MockObject
-     */
-    private function createCheckoutSessionMock(): MockObject
-    {
-        $checkoutSession = $this->createMock(CheckoutSession::class);
-        $checkoutSession->method('hasQuote')->willReturn(false);
-
-        return $checkoutSession;
-    }
 }
