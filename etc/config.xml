@@ -8,6 +8,11 @@
             <advanced>
                 <purchase_allowed_pages>/checkout/onepage/success</purchase_allowed_pages>
             </advanced>
+            <price_visibility>
+                <enabled>0</enabled>
+                <customer_groups>0</customer_groups>
+                <mode>remove</mode>
+            </price_visibility>
         </GTM>
         <googletagmanager2>
             <settings>

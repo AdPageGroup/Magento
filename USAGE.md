@@ -60,6 +60,36 @@ seconds, and go out without marketing data when it is blocked.
 To check which way a page got the script, type `window.Tagging_HELPER_SCRIPT` in the browser console: `inline`
 or `external`.
 
+# Hiding prices on B2B stores
+B2B stores often only show prices to logged in (or approved) customers. Everything that ends up in the
+dataLayer is readable in the page source and in the browser console, so a hidden price is still exposed
+unless the dataLayer leaves it out as well.
+
+Configure this under **Admin Panel > Stores > Configuration > AdPage > AdPage GTM > Price visibility**:
+
+- **Hide prices in the dataLayer**: turns the feature on. Off by default, so nothing changes on existing stores.
+- **Hide prices for customer groups**: the customer groups that get no prices. **NOT LOGGED IN** is selected out of
+  the box, since hiding prices from guests is the usual B2B setup, so turning the feature on hides them straight
+  away. Change the selection first if you only want to hide prices from other customer groups.
+- **Hide prices by**: either leave the price out of the dataLayer completely (default), or send it as `0`. Pick
+  `0` when your GTM container expects the `price` and `value` keys to always be present.
+
+What is covered for a visitor in one of the selected groups:
+
+| Key | Where |
+|---|---|
+| `items[].price` | `view_item`, `view_item_list`, `add_to_wishlist`, `add_to_cart`, `remove_from_cart`, `view_cart`, `begin_checkout`, `add_shipping_info`, `add_payment_info` |
+| `ecommerce.value` | `view_item`, `add_to_cart`, `view_cart`, `begin_checkout`, `add_payment_info` |
+| `price` | The product data block on the product page (`window.Tagging_GTM_PRODUCT_DATA_ID_<id>`) |
+
+Order data is deliberately **not** touched: the `purchase` and `refund` events on the success page and the
+`order_created` webhook keep their real amounts. A visitor who cannot see prices cannot place an order, and
+blanking those amounts would break revenue reporting. For the same reason the setting only applies to what a browser is
+served - the admin panel and the cron job that retries failed webhooks always keep the real amounts. Magento's
+checkout saves its shipping and payment step over REST, so those calls count as storefront here and
+`add_shipping_info` and `add_payment_info` are covered; a server to server integration driving that same REST
+API is covered along with them.
+
 # Purchase deduplication
 Every purchase carries an `event_id` (`purchase.<increment_id>`) in the dataLayer event *and* in the
 `order_created` webhook, with the exact same value on both sides. Map that variable onto the Event ID field of
